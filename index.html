@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Judo Olímpico</title>
+<meta name="claude:search" content="Juego 3D de judo olímpico para el navegador y Android. Kumikata (lucha de agarre), proyecciones como seoi-nage, o-goshi, harai-goshi, uchi-mata, o-soto-gari, de-ashi-barai y ura-nage, contraataques (kaeshi-waza) y newaza: osaekomi, estrangulaciones y juji-gatame. Reglas de ippon, waza-ari, shido y golden score, contra un bot con varios niveles, en torneo o a dos jugadores.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--red:#eef1f6;--red2:#9aa3b5;--blue:#1f5fd6;--blue2:#0d2e78;--gold:#f2c230;--ink:#f4f6fb;--bg:#070b16;--panel:rgba(8,13,28,.86);--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
+.hidden{display:none!important}
+h1,h2,h3,.cond{font-family:"Barlow Condensed",Barlow,sans-serif}
+button{font:inherit;color:inherit}
+
+/* ---------- loading ---------- */
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:50}
+#loading div{font:700 28px "Barlow Condensed",sans-serif;letter-spacing:.02em}
+#loading small{display:block;font:500 15px Barlow,sans-serif;opacity:.7;margin-top:6px;text-align:center}
+
+/* ---------- screens ---------- */
+.screen{position:fixed;inset:0;display:flex;z-index:20}
+#menu{align-items:stretch}
+#menu .side{width:min(520px,100%);padding:clamp(24px,5vh,56px) clamp(20px,4vw,56px);background:linear-gradient(90deg,rgba(5,8,18,.94) 0%,rgba(5,8,18,.82) 70%,rgba(5,8,18,0) 100%);display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+.title{margin:0 0 4px;font:800 clamp(40px,6.2vw,64px)/.92 "Barlow Condensed",sans-serif;text-transform:uppercase}
+.title span{display:block;color:var(--gold)}
+.sub{margin:0 0 22px;opacity:.78;font-size:17px;max-width:34ch}
+.mbtn{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:10px 18px;border:0;border-left:5px solid transparent;background:rgba(255,255,255,.06);font:700 23px "Barlow Condensed",sans-serif;text-transform:uppercase;text-align:left;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.mbtn small{margin-left:auto;font:500 14px Barlow,sans-serif;text-transform:none;opacity:.65}
+.mbtn:hover,.mbtn:focus-visible,.mbtn.sel{background:rgba(255,255,255,.14);border-left-color:var(--gold);outline:none;transform:translateX(4px)}
+.mbtn.red{border-left-color:var(--red)}.mbtn.blue{border-left-color:var(--blue)}
+#menu .side{padding-bottom:calc(clamp(24px,5vh,56px) + 22px)}
+.foot{margin-top:auto;padding-top:18px;font-size:14px;opacity:.6}
+
+.panel{margin:auto;width:min(980px,94vw);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);padding:clamp(18px,3vw,34px);backdrop-filter:blur(6px)}
+.panel h2{margin:0 0 6px;font:800 40px/1 "Barlow Condensed",sans-serif;text-transform:uppercase}
+.panel p.lead{margin:0 0 18px;opacity:.75}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{min-height:48px;padding:10px 22px;border:0;background:var(--gold);color:#141005;font:800 20px "Barlow Condensed",sans-serif;text-transform:uppercase;cursor:pointer}
+.btn.ghost{background:rgba(255,255,255,.1);color:var(--ink)}
+.btn:hover,.btn:focus-visible{filter:brightness(1.12);outline:2px solid #fff;outline-offset:2px}
+
+.ladder{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.rung{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px 14px;background:rgba(255,255,255,.05);border-left:5px solid #555}
+.rung.done{border-left-color:#3fbf6f}.rung.done .lv{color:#3fbf6f}.rung.done i{color:#3fbf6f}
+button.rung{width:100%;border-top:0;border-right:0;border-bottom:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+button.rung:hover,button.rung:focus-visible{background:rgba(255,255,255,.1);outline:none}
+.rung.sel{background:rgba(242,194,48,.16);box-shadow:inset 0 0 0 2px var(--gold)}.rung.next{border-left-color:var(--gold);background:rgba(242,194,48,.12)}.rung.lock{opacity:.45}
+.rung .lv{font:800 30px "Barlow Condensed",sans-serif;text-align:center}
+.rung b{font:700 22px "Barlow Condensed",sans-serif;display:block}
+.rung span{font-size:14px;opacity:.75}
+#ladder .rung{grid-template-columns:40px minmax(0,1fr) auto;padding:6px 12px;gap:10px}#ladder .rung .lv{font-size:24px}#ladder .rung b{font-size:19px;line-height:1.15}#ladder .rung span{font-size:13px}#ladder .rung i{font-size:13px}
+.panel{max-height:calc(92vh - 24px)!important}
+.rung i{font-style:normal;font:700 15px "Barlow Condensed",sans-serif;text-transform:uppercase;opacity:.85}
+
+.diff{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.diff button{min-height:92px;padding:12px;border:0;background:rgba(255,255,255,.07);text-align:left;cursor:pointer;border-top:4px solid var(--c,#888)}
+.diff button b{display:block;font:800 26px "Barlow Condensed",sans-serif}
+.diff button span{font-size:14px;opacity:.75}
+.diff button:hover,.diff button:focus-visible{background:rgba(255,255,255,.15);outline:2px solid #fff}
+
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.ctl h3{margin:0 0 8px;font:700 22px "Barlow Condensed",sans-serif;text-transform:uppercase;color:var(--gold)}
+.ctl table{width:100%;border-collapse:collapse;font-size:15px}
+.ctl td{padding:5px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.ctl td:first-child{width:44%;padding-right:10px}
+kbd{display:inline-block;min-width:24px;padding:1px 7px;margin:1px 2px 1px 0;border:1px solid rgba(255,255,255,.35);border-bottom-width:3px;border-radius:5px;font:700 14px Barlow,sans-serif;text-align:center;background:rgba(255,255,255,.08)}
+.rules{margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.rules div{padding:10px 12px;background:rgba(255,255,255,.05)}
+.rules b{display:block;font:800 30px "Barlow Condensed",sans-serif;color:var(--gold);line-height:1}
+.rules span{font-size:14px;opacity:.85}
+
+.opt{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:12px 18px;align-items:center}
+.opt label{font:700 19px "Barlow Condensed",sans-serif;text-transform:uppercase}
+.opt input[type=range]{width:100%;accent-color:var(--gold);height:28px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:6px 16px;border:0;background:rgba(255,255,255,.08);cursor:pointer;font:700 17px "Barlow Condensed",sans-serif}
+.seg button.on{background:var(--gold);color:#141005}
+
+/* ---------- HUD ---------- */
+#credit{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:2px 14px;padding:3px 10px;background:rgba(5,8,18,.72);font:600 12.5px "Barlow Condensed",sans-serif;letter-spacing:.03em;color:rgba(244,246,251,.7);text-transform:uppercase}
+#credit b{color:var(--ink);font-weight:700}
+#credit a{display:inline-flex;align-items:center;gap:4px;color:rgba(244,246,251,.82);text-decoration:none;padding:2px 0}
+#credit a:hover,#credit a:focus-visible{color:var(--gold);outline:none}
+#credit svg{width:12px;height:12px;fill:currentColor}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+.board{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);width:min(860px,96vw);filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}
+.side-b{display:flex;align-items:stretch;min-height:58px}
+.side-b .nm{flex:1;display:flex;flex-direction:column;justify-content:center;padding:4px 14px;background:rgba(8,12,24,.92);overflow:hidden}
+.side-b .nm b{font:700 clamp(17px,2.2vw,23px)/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-b .nm span{font-size:13px;opacity:.7;white-space:nowrap}
+.side-b .sc{min-width:68px;display:grid;place-items:center;font:800 44px/1 "Barlow Condensed",sans-serif}
+#bR .sc{background:var(--red);color:#10131c}#bB .sc{background:var(--blue)}
+.side-b .sc{display:flex;align-items:center;justify-content:center;gap:3px;padding:0 10px}
+.side-b .sc small{font:700 15px 'Barlow Condensed',sans-serif;opacity:.7}
+.side-b .sc em{font:800 26px/1 'Barlow Condensed',sans-serif;font-style:normal;letter-spacing:.02em}
+.side-b .sc.ip{background:var(--gold)!important;color:#141005}
+#clk.gs{color:var(--gold)}
+#bR .nm{border-left:5px solid var(--red);text-align:left}
+#bB{flex-direction:row-reverse}#bB .nm{border-right:5px solid var(--blue);text-align:right}
+.clock{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:112px;padding:2px 12px;background:#05070d;border-inline:1px solid var(--line)}
+.clock b{font:800 34px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.clock span{font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.04em;opacity:.75;text-transform:uppercase}
+.meters{position:absolute;top:76px;left:50%;transform:translateX(-50%);width:min(860px,96vw);display:grid;grid-template-columns:1fr 1fr;gap:132px}
+.meter{display:flex;align-items:center;gap:8px}
+.meter.r{flex-direction:row-reverse}
+.bar{flex:1;height:7px;background:rgba(0,0,0,.55);overflow:hidden;border:1px solid rgba(255,255,255,.12)}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#46d38a,#c7f36b);transition:width .15s}
+.meter.r .bar i{margin-left:auto}
+.pas{display:flex;gap:3px}.pas i{width:10px;height:14px;border-radius:2px;background:rgba(255,255,255,.15)}
+.pas i.on{background:var(--gold)}.pas i.hk{background:#e23b3b}
+
+#grip{position:absolute;left:50%;bottom:clamp(88px,15vh,130px);transform:translateX(-50%);display:flex;gap:28px;font:700 16px "Barlow Condensed",sans-serif;text-transform:uppercase}
+#grip .g{display:flex;align-items:center;gap:8px;padding:6px 12px;background:rgba(8,12,24,.8)}
+#grip .pip{display:flex;gap:3px}#grip .pip i{width:22px;height:8px;background:rgba(255,255,255,.15)}
+#grip .g.r .pip i.on{background:var(--red)}#grip .g.b .pip i.on{background:var(--blue)}
+
+#act{position:absolute;left:50%;bottom:clamp(150px,22vh,190px);transform:translateX(-50%);min-width:220px;padding:6px 12px 8px;background:rgba(6,10,22,.78);font:700 14px "Barlow Condensed",sans-serif;text-transform:uppercase;text-align:center}
+#act b{display:block;font-size:17px;letter-spacing:.03em}#act em{font-style:normal;color:var(--gold);font-size:20px}
+#act .ab{display:grid;grid-template-columns:60px 1fr;align-items:center;gap:8px;margin-top:4px;font-size:12px;opacity:.9}
+#act .bar{height:8px}#act .ab.r .bar i{background:var(--red)}#act .ab.b .bar i{background:var(--blue)}
+.hint .k kbd{transition:background .08s,color .08s,transform .08s}
+.hint .k.hit kbd{background:var(--gold);color:#141005;border-color:var(--gold);transform:scale(1.14)}
+.hint .k.hit{opacity:1!important}
+#pinbox{position:absolute;left:50%;top:30%;transform:translateX(-50%);width:min(440px,86vw);text-align:center}
+#pinbox b{display:block;font:800 28px "Barlow Condensed",sans-serif;text-transform:uppercase;text-shadow:0 2px 8px #000}
+#pinbox .bar{height:14px;margin-top:6px}
+#pinbox .bar.fall i{background:linear-gradient(90deg,#ff9a3c,#ff3b3b)}
+#pinbox .bar.esc i{background:linear-gradient(90deg,#68b8ff,#bfe3ff)}
+#pinbox small{display:block;margin-top:6px;font:700 17px "Barlow Condensed",sans-serif;opacity:.9;text-shadow:0 2px 6px #000}
+
+.hint{position:absolute;bottom:36px;max-width:min(560px,47vw);display:flex;flex-wrap:wrap;gap:6px 12px;padding:8px 12px;background:rgba(6,10,22,.78);font:600 15px "Barlow Condensed",sans-serif;letter-spacing:.01em;border-top:3px solid var(--red)}
+.hint.l{left:14px}.hint.r{right:14px;justify-content:flex-end;border-top-color:var(--blue)}
+.hint .k{white-space:nowrap}.hint .k.off{opacity:.35}
+.hint kbd{font-size:13px;min-width:22px;padding:0 6px}
+#cam{position:absolute;top:92px;right:16px;font:600 14px "Barlow Condensed",sans-serif;opacity:.65;text-transform:uppercase}
+#snd{position:absolute;top:116px;right:14px;pointer-events:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px;z-index:12}
+#snd>button,.sndOpts button{display:flex;align-items:center;gap:8px;border:0;cursor:pointer;color:var(--ink);background:rgba(8,12,24,.72);backdrop-filter:blur(4px);font:700 15px "Barlow Condensed",sans-serif;text-transform:uppercase}
+#snd>button{width:40px;height:40px;justify-content:center;border-radius:50%;padding:0;opacity:.8}
+#snd>button:hover,#snd>button:focus-visible{opacity:1;outline:2px solid var(--gold);outline-offset:1px}
+#snd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#snd.off>button{color:#ff6b6b}
+#snd.off .w{display:none}#snd.off .x{display:inline!important}
+.sndOpts{display:flex;flex-direction:column;gap:4px}
+#snd .sndOpts{display:none}#snd.open .sndOpts{display:flex}
+.sndOpts button{min-height:38px;padding:0 14px;border-left:3px solid var(--gold);justify-content:space-between;min-width:150px}
+.sndOpts button i{font-style:normal;opacity:.9}
+.sndOpts button.mute{border-left-color:#ff6b6b;opacity:.75}
+#pause .sndOpts{flex-direction:row;justify-content:center;margin:4px 0 14px;flex-wrap:wrap}
+#pause .sndOpts button{min-height:44px;font-size:17px}
+#cam2{position:absolute;top:16px;left:16px;font:600 14px "Barlow Condensed",sans-serif;opacity:.65;text-transform:uppercase}
+
+#msg{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+#msg .m{font:800 clamp(38px,7vw,84px)/.95 "Barlow Condensed",sans-serif;text-transform:uppercase;text-shadow:0 4px 24px rgba(0,0,0,.6);animation:pop .9s ease-out both}
+#msg .m small{display:block;font:700 clamp(18px,2.6vw,28px) "Barlow Condensed",sans-serif;opacity:.95;margin-top:6px}
+#msg .m.red{color:#f4f6fb}#msg .m.blue{color:#6c9dff}#msg .m.gold{color:var(--gold)}
+#toast{position:absolute;left:50%;top:68%;transform:translateX(-50%);font:700 22px "Barlow Condensed",sans-serif;text-transform:uppercase;text-shadow:0 2px 10px #000;opacity:0;transition:opacity .2s}
+#toast.on{opacity:1}
+@keyframes pop{0%{transform:scale(.6);opacity:0}15%{transform:scale(1.08);opacity:1}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.02)}}
+#tut{position:absolute;left:50%;top:104px;transform:translateX(-50%);width:min(640px,94vw);padding:10px 14px 10px;background:rgba(6,10,22,.86);border-top:3px solid var(--gold);pointer-events:auto;text-align:center;transition:border-color .2s}
+#tut.ok{border-top-color:#3fbf6f;box-shadow:0 0 0 2px rgba(63,191,111,.35)}
+#tut .tutN{font:600 13px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em;opacity:.7}
+#tut .tutT{font:800 24px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase}
+#tut .tutT i{font-style:normal;color:#3fbf6f}
+#tut .tutD{margin:4px 0 8px;font-size:16px;line-height:1.35}
+#tut .tutD kbd{font-size:14px}
+#tut .tutOk{color:#3fbf6f;font:800 20px "Barlow Condensed",sans-serif;text-transform:uppercase}
+#tut .tutB{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+#tut .tutB button{min-height:36px;padding:4px 12px;border:0;background:rgba(255,255,255,.1);color:var(--ink);font:700 15px "Barlow Condensed",sans-serif;text-transform:uppercase;cursor:pointer}
+#tut .tutB button:hover{background:rgba(255,255,255,.2)}
+#tut .tutB button[data-t=next]{background:var(--gold);color:#141005}
+#tut .tutB button:disabled{opacity:.35;cursor:default}
+.tutList h3{grid-column:1/-1;margin:10px 0 0;font:700 18px "Barlow Condensed",sans-serif;text-transform:uppercase;color:var(--gold)}
+.tutList .rung{grid-template-columns:40px minmax(0,1fr) auto;padding:6px 12px;gap:10px}.tutList .rung .lv{font-size:22px}.tutList .rung b{font-size:18px}
+html.touch #tut{top:116px;width:min(560px,60vw);padding:6px 10px}
+html.touch #tut .tutT{font-size:19px}html.touch #tut .tutD{font-size:13.5px;margin:2px 0 5px}html.touch #tut .tutB button{min-height:32px;font-size:13px;padding:2px 9px}
+@media (max-height:520px){html.touch #tut{top:82px}}
+html.touch #hud.tutor #act{top:auto;bottom:22px}
+#tip{position:absolute;left:50%;top:116px;transform:translateX(-50%);width:min(620px,92vw);padding:10px 16px;background:rgba(242,194,48,.94);color:#141005;font:700 18px "Barlow Condensed",sans-serif;text-align:center}
+
+#pause .panel,#result .panel{width:min(560px,94vw);text-align:center}
+#result h2{font-size:clamp(46px,8vw,72px)}
+#result .final{display:flex;justify-content:center;align-items:center;gap:18px;margin:10px 0 6px;font:800 64px/1 "Barlow Condensed",sans-serif}
+#result .final .r{color:#f4f6fb}#result .final .b{color:#6c9dff}
+#result .row{justify-content:center}
+.stats{margin:10px auto 0;font-size:15px;opacity:.85;max-width:44ch}
+
+@media (max-width:700px){
+ .meters{gap:118px}.hint{max-width:94vw;left:3vw!important;right:auto!important}.hint.r{bottom:86px}
+ #menu .side{background:rgba(5,8,18,.9)}
+}
+/* ---------- táctil ---------- */
+#touch{position:fixed;inset:0;z-index:15;pointer-events:none;touch-action:none;-webkit-touch-callout:none}
+#touch button{-webkit-tap-highlight-color:transparent;touch-action:none}
+.tzone{position:absolute;left:0;bottom:22px;width:44vw;height:62vh;pointer-events:auto;touch-action:none}
+.tbase{position:absolute;left:calc(env(safe-area-inset-left) + 96px);top:calc(100% - 96px);width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;background:rgba(8,12,24,.38);border:2px solid rgba(255,255,255,.22);transition:background .12s}
+.tbase.on{background:rgba(8,12,24,.55);border-color:rgba(242,194,48,.6)}
+.tknob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(244,246,251,.85);box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.tcap{position:absolute;left:calc(env(safe-area-inset-left) + 14px);bottom:192px;max-width:40vw;font:700 15px "Barlow Condensed",sans-serif;text-transform:uppercase;text-shadow:0 2px 6px #000;color:var(--ink)}
+.tcap.hot{color:var(--gold);font-size:18px}
+.tbtns{position:absolute;right:calc(env(safe-area-inset-right) + 10px);bottom:28px;width:270px;height:222px;pointer-events:none}
+.tb{position:absolute;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(8,12,24,.55);color:var(--ink);padding:0;user-select:none;-webkit-user-select:none;transition:transform .06s,background .06s,opacity .15s}
+.tb b{font:800 22px/1 "Barlow Condensed",sans-serif}
+.tb small{display:block;max-width:92%;margin-top:2px;font:700 11.5px/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase;opacity:.92;text-align:center;overflow:hidden;max-height:2.2em}
+.tb.down{transform:scale(.92);background:var(--gold)!important;color:#141005;border-color:var(--gold)}
+.tb.idle{opacity:.42}.tb.idle small{visibility:hidden}
+.tb.hot{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,194,48,.35);animation:tpulse .7s ease-in-out infinite alternate}
+@keyframes tpulse{to{box-shadow:0 0 0 7px rgba(242,194,48,.12)}}
+.tb-a1{right:84px;bottom:0;width:86px;height:86px;background:rgba(215,38,61,.55)}
+.tb-def{right:0;bottom:62px;width:86px;height:86px;background:rgba(31,95,214,.55)}
+.tb-a2{right:176px;bottom:26px;width:72px;height:72px}
+.tb-a3{right:98px;bottom:98px;width:72px;height:72px}
+.tb-grab{right:8px;bottom:160px;width:68px;height:68px}.tb-grab b{font-size:15px}
+.ttop{position:absolute;top:116px;left:calc(env(safe-area-inset-left) + 14px);display:flex;gap:8px;pointer-events:auto}
+.ttop button{width:40px;height:40px;border-radius:50%;border:0;background:rgba(8,12,24,.72);color:var(--ink);display:grid;place-items:center;padding:0;opacity:.85}
+.ttop svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+html.touch .hint{display:none!important}
+html.touch #act{bottom:auto;top:clamp(104px,24vh,150px)}
+html.touch #grip{bottom:auto;top:clamp(160px,36vh,220px)}
+html.touch #snd{top:116px}
+@media (max-height:520px){
+ html.touch .board{top:6px}html.touch .side-b{min-height:46px}html.touch .side-b .sc{font-size:34px;min-width:54px}html.touch .clock b{font-size:26px}
+ html.touch .meters{top:56px}html.touch #cam{top:68px}html.touch #snd,html.touch .ttop{top:84px}
+ html.touch #act{top:96px}html.touch #grip{top:150px}
+ html.touch #pinbox{top:24%}
+ .tbtns{transform:scale(.86);transform-origin:100% 100%}.tbase{transform:scale(.9)}
+ #menu .side{gap:6px;padding-top:14px}.title{font-size:36px}.sub{margin-bottom:8px;font-size:15px}.mbtn{min-height:42px;font-size:20px}
+ .panel{padding:14px}.panel h2{font-size:30px}
+}
+html.touch #credit{font-size:11px;padding:1px 8px}
+html.touch #menu .side,html.touch .panel{scrollbar-width:none}html.touch #menu .side::-webkit-scrollbar,html.touch .panel::-webkit-scrollbar{display:none}
+@media (prefers-reduced-motion:reduce){#msg .m{animation-duration:.01s}.mbtn{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0"></canvas>
+<div id="vig"></div>
+
+<div id="loading"><div>Preparando el tatami…<small id="loadmsg">Cargando motor 3D</small></div></div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div class="board">
+    <div class="side-b" id="bR"><div class="nm"><b>Blanco</b><span></span></div><div class="sc">0</div></div>
+    <div class="clock"><b id="clk">3:00</b><span id="per">Tiempo</span></div>
+    <div class="side-b" id="bB"><div class="nm"><b>Azul</b><span></span></div><div class="sc">0</div></div>
+  </div>
+  <div class="meters">
+    <div class="meter" id="mR"><div class="pas" title="Shidos"><i></i><i></i><i></i></div><div class="bar"><i></i></div></div>
+    <div class="meter r" id="mB"><div class="pas" title="Shidos"><i></i><i></i><i></i></div><div class="bar"><i></i></div></div>
+  </div>
+  <div id="grip" class="hidden"></div>
+  <div id="act" class="hidden"></div>
+  <div id="pinbox" class="hidden"><b>Osaekomi</b><div class="bar fall"><i></i></div><div class="bar esc"><i></i></div><small></small></div>
+  <div id="hintL" class="hint l"></div>
+  <div id="hintR" class="hint r hidden"></div>
+  <div id="cam"></div>
+  <div id="snd"><button id="sndBtn" tabindex="-1" aria-label="Sonido" aria-expanded="false" title="Sonido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6" style="display:none"/></svg></button>
+    <div class="sndOpts" data-snd><button data-k="musicOff" tabindex="-1">Música <i></i></button><button data-k="sfxOff" tabindex="-1">Efectos <i></i></button></div></div>
+  <div id="msg"></div>
+  <div id="toast"></div>
+  <div id="tip" class="hidden"></div>
+  <div id="tut" class="hidden">
+    <div class="tutN"></div><div class="tutT"></div><div class="tutD"></div>
+    <div class="tutB"><button data-t="prev" tabindex="-1">◀ Anterior</button><button data-t="rep" tabindex="-1">Repetir</button><button data-t="list" tabindex="-1">Lecciones</button><button data-t="next" tabindex="-1">Siguiente ▶</button></div>
+  </div>
+</div>
+
+<!-- MENU -->
+<div id="credit">
+  <span>Hecho por <b>Simón Castaño</b></span>
+  <a href="https://www.instagram.com/simon.castano.r/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="ig" d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zM12 0C8.7 0 8.3 0 7.1.1 2.7.3.3 2.7.1 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.2 4.4 2.6 6.8 7 7 1.2.1 1.6.1 4.9.1s3.7 0 4.9-.1c4.4-.2 6.8-2.6 7-7 .1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.2-4.4-2.6-6.8-7-7C15.7 0 15.3 0 12 0zm0 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.8a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9z"/></svg>Artes marciales</a>
+  <a href="https://www.instagram.com/simoncastano_/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ig"/></svg>Profesional</a>
+  <a id="creditLi" href="https://www.linkedin.com/in/simoncastano/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2zM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2zm1.8 13.1H3.6V9h3.5v11.5zM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 .9.8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0z"/></svg>LinkedIn</a>
+</div>
+<div id="menu" class="screen hidden">
+  <div class="side">
+    <h1 class="title">Judo<span>olímpico</span></h1>
+    <p class="sub">Kumikata, nage-waza y newaza. Lanza por ippon o domina en el suelo.</p>
+    <button class="mbtn red" data-go="ladder">Torneo<small>1 jugador · 13 rivales</small></button>
+    <button class="mbtn" data-go="quick">Combate rápido<small>elige el nivel</small></button>
+    <button class="mbtn blue" data-go="duo">2 jugadores<small>mismo teclado o mandos</small></button>
+    <button class="mbtn" data-go="tutor">Tutorial<small>aprende cada técnica</small></button>
+    <button class="mbtn" data-go="train">Randori<small>uke sin resistencia</small></button>
+    <button class="mbtn" data-go="controls">Controles y reglas</button>
+    <button class="mbtn" data-go="options">Opciones</button>
+    <div class="foot">Ratón: arrastra para girar la cámara · rueda para zoom · <kbd>C</kbd> cambia el plano</div>
+  </div>
+</div>
+
+<div id="ladder" class="screen hidden"><div class="panel">
+  <h2>Torneo</h2><p class="lead">Trece judokas del club, de menor a mayor nivel. Puedes luchar contra cualquiera; los que venzas quedan marcados con ✓. <span id="ladderProg"></span></p>
+  <div class="ladder" id="ladderList"></div>
+  <div class="row"><button class="btn" id="ladderGo">Luchar</button><button class="btn ghost" id="ladderReset">Reiniciar torneo</button><button class="btn ghost" data-back>Volver</button></div>
+</div></div>
+
+<div id="tutor" class="screen hidden"><div class="panel">
+  <h2>Tutorial</h2><p class="lead">Lecciones cortas: te decimos qué botones usar y tú lo haces contra un compañero que te prepara la situación. <span id="tutProg"></span></p>
+  <div class="ladder tutList" id="tutList"></div>
+  <div class="row"><button class="btn ghost" data-back>Volver</button></div>
+</div></div>
+
+<div id="quick" class="screen hidden"><div class="panel">
+  <h2>Combate rápido</h2><p class="lead">Elige la dificultad del rival.</p>
+  <div class="diff" id="diffList"></div>
+  <div class="row"><button class="btn ghost" data-back>Volver</button></div>
+</div></div>
+
+<div id="controls" class="screen hidden"><div class="panel">
+  <h2>Controles y reglas</h2><p class="lead">Los botones cambian de función según la posición: sin agarre, en kumikata o en newaza. La dirección que mantengas elige la técnica.</p>
+  <div class="ctl" id="ctlBody"></div>
+  <div class="rules">
+    <div><b>Ippon</b><span>Proyección de espaldas con fuerza y control, osaekomi de 20 s o rendición (maitta): gana al instante.</span></div>
+    <div><b>Waza-ari</b><span>Proyección sin el control total u osaekomi de 10 s. Dos waza-ari = ippon.</span></div>
+    <div><b>Shido</b><span>Pasividad, huir, negar el agarre o salir del área. Tres shidos = hansoku-make.</span></div>
+    <div><b>Golden Score</b><span>Empate al final del tiempo: la primera puntuación gana.</span></div>
+    <div><b>8 × 8 m</b><span>Área de competición. Fuera de ella el árbitro dice matte.</span></div>
+    <div><b>Sin piernas</b><span>Agarrar las piernas está prohibido: todo sale desde el agarre al judogi.</span></div>
+  </div>
+  <div class="row"><button class="btn ghost" data-back>Volver</button></div>
+</div></div>
+
+<div id="options" class="screen hidden"><div class="panel">
+  <h2>Opciones</h2><p class="lead">Se guardan automáticamente.</p>
+  <div class="opt">
+    <label for="optMusic">Música</label><input id="optMusic" type="range" min="0" max="100" step="1">
+    <label for="optSfx">Efectos</label><input id="optSfx" type="range" min="0" max="100" step="1">
+    <label>Duración del combate</label><div class="seg" id="optPeriod"><button data-v="120">2:00</button><button data-v="180">3:00</button><button data-v="240">4:00 (oficial)</button></div>
+    <label>Cámara</label><div class="seg" id="optCam"><button data-v="auto">Transmisión</button><button data-v="diag">Diagonal fija</button><button data-v="top">Cenital</button></div>
+    <label>Calidad</label><div class="seg" id="optQ"><button data-v="high">Alta</button><button data-v="low">Rendimiento</button></div>
+  </div>
+  <div class="row"><button class="btn ghost" data-back>Volver</button></div>
+</div></div>
+
+<div id="pause" class="screen hidden"><div class="panel">
+  <h2>Pausa</h2>
+  <div class="sndOpts" data-snd><button data-k="musicOff">Música <i></i></button><button data-k="sfxOff">Efectos <i></i></button></div>
+  <div class="row" style="flex-direction:column"><button class="btn" id="pResume">Continuar</button><button class="btn ghost" id="pControls">Controles</button><button class="btn ghost" id="pQuit">Salir al menú</button></div>
+</div></div>
+
+<div id="result" class="screen hidden"><div class="panel">
+  <h2 id="resTitle">Victoria</h2>
+  <div id="resMethod" class="cond" style="font:700 24px 'Barlow Condensed';text-transform:uppercase;opacity:.85"></div>
+  <div class="final"><span class="r" id="resR">0</span><span>–</span><span class="b" id="resB">0</span></div>
+  <div class="stats" id="resStats"></div>
+  <div class="row" id="resBtns"></div>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="js/rig.js?v=1"></script>
+<script src="js/poses.js?v=1"></script>
+<script src="js/moves.js?v=1"></script>
+<script src="js/audio.js?v=1"></script>
+<script src="js/arena.js?v=1"></script>
+<script src="js/input.js?v=1"></script>
+<script src="js/touch.js?v=1"></script>
+<script src="js/ai.js?v=1"></script>
+<script src="js/game.js?v=1"></script>
+<script src="js/ui.js?v=1"></script>
+<script src="js/tutor.js?v=1"></script>
+<script src="js/main.js?v=1"></script>
+</body>
+</html>

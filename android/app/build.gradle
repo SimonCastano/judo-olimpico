@@ -1,0 +1,61 @@
+plugins { id 'com.android.application' }
+
+// El juego es la misma web: se copia a los assets en cada compilación
+def webOut = layout.buildDirectory.dir("generated/webassets")
+tasks.register('copyWeb', Copy) {
+    from(rootProject.file('..')) {
+        include 'index.html', 'js/**'
+        exclude 'js/dev*'
+    }
+    // Three.js r149 dentro de la app: funciona sin internet
+    from(rootProject.file('vendor/three.min.js')) { into 'js' }
+    into webOut.map { it.dir('www') }
+    filteringCharset = 'UTF-8'
+    filesMatching('index.html') {
+        // sin ?v= (los assets no admiten parámetros) y Three.js desde los assets
+        filter { String line ->
+            line = line.replaceAll(/\.js\?v=\d+"/, '.js"')
+            if (line.contains('cdn.jsdelivr.net/npm/three@')) line = '<script src="js/three.min.js"></script>'
+            line
+        }
+    }
+}
+
+def ksFile = rootProject.file('keystore/release.properties')
+def ks = new Properties()
+if (ksFile.exists()) ksFile.withInputStream { ks.load(it) }
+
+android {
+    namespace 'com.simoncastano.judoolimpico'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.simoncastano.judoolimpico'
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        release {
+            if (ksFile.exists()) {
+                storeFile rootProject.file('keystore/' + ks['storeFile'])
+                storePassword ks['storePassword']
+                keyAlias ks['keyAlias']
+                keyPassword ks['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ksFile.exists() ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    sourceSets { main { assets.srcDirs += webOut } }
+    lint { checkReleaseBuilds false; abortOnError false }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+tasks.named('preBuild') { dependsOn 'copyWeb' }
