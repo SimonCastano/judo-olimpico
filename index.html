@@ -35,6 +35,8 @@ button{font:inherit;color:inherit}
 .mbtn:hover,.mbtn:focus-visible,.mbtn.sel{background:rgba(255,255,255,.14);border-left-color:var(--gold);outline:none;transform:translateX(4px)}
 .mbtn.red{border-left-color:var(--red)}.mbtn.blue{border-left-color:var(--blue)}
 #menu .side{padding-bottom:calc(clamp(24px,5vh,56px) + 22px)}
+#menu .side{scrollbar-width:none}#menu .side::-webkit-scrollbar{display:none}
+@media (max-height:880px){#menu .side{gap:7px;padding-top:clamp(18px,3.5vh,40px)}#menu .mbtn{min-height:46px;padding:7px 18px}}
 .foot{margin-top:auto;padding-top:18px;font-size:14px;opacity:.6}
 
 .panel{margin:auto;width:min(980px,94vw);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);padding:clamp(18px,3vw,34px);backdrop-filter:blur(6px)}
