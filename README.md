@@ -7,7 +7,7 @@ Juego 3D de judo olímpico que corre en el navegador. No hay que instalar nada.
 **Android:** descarga el APK en [Releases](https://github.com/SimonCastano/judo-olimpico/releases/latest).
 
 ## Modos
-- **Torneo:** 13 rivales del club, cada uno más fuerte. El último es Simón Castaño.
+- **Torneo:** 46 rivales, cada uno más fuerte: el club, judokas de Colombia, Simón Castaño y, al final, Hifumi Abe, Teddy Riner y Shohei Ono.
 - **Combate rápido:** contra el bot, con 6 niveles (de Entrenamiento a Campeón olímpico).
 - **2 jugadores:** en el mismo teclado o con mandos.
 - **Tutorial:** 21 lecciones de kumikata, nage-waza, kaeshi-waza y newaza.

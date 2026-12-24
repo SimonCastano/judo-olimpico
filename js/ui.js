@@ -7,22 +7,55 @@ const UI = (G.ui = {});
 const SAVE_KEY = 'judo-olimpico-v1';
 
 const WHITE = 0xf0f0ec, BLUE = 0x1f4db6, BELT = 0x141418;
-// Rivales del torneo, de menor a mayor dificultad (lv = nivel de la IA)
+// Rivales del torneo, de menor a mayor dificultad (lv = nivel de la IA). Al final, Simón Castaño y tres leyendas.
 G.ROSTER = [
-  ['Edilson Bedoya', 1, 0xc08a62, 0x15100c, 0.98, 0.95],
-  ['Esteban Taborda', 1, 0xd9a47c, 0x2a1a10, 0.97, 1.0],
-  ['Esteban Martínez', 1, 0xe0b08a, 0x3b2414, 1.0, 0.92],
-  ['Sebastián Tilano', 2, 0xb47a52, 0x0e0b09, 1.02, 0.9],
-  ['Simón Morales', 2, 0xd6a07a, 0x1a120c, 1.0, 0.96],
-  ['Iván Duque Arango', 2, 0xe6b893, 0x4a2c16, 1.04, 0.85],
-  ['Kevin Gómez', 3, 0xa86e48, 0x0b0b0b, 1.01, 0.98],
-  ['Johan Pino', 3, 0xc99266, 0x1a120c, 1.05, 0.88],
-  ['David Gutiérrez', 3, 0xdcaa84, 0x241811, 1.06, 0.84],
-  ['Maicol Toro', 4, 0xb98258, 0x120d0a, 1.08, 0.8],
-  ['Andrés Muñoz', 4, 0xe2b48c, 0x2e1c10, 1.07, 0.86],
-  ['Carlos Izquierdo', 5, 0xcf9a70, 0x15100c, 1.09, 0.8],
-  ['Simón Castaño', 5, 0xc68e64, 0x14100c, 1.1, 0.82]
-].map(([name, lv, skin, hair, build, voice]) => ({ name, country: 'Club de judo', lv, look: { gi: BLUE, belt: BELT, skin, hair, build }, voice }));
+  ['Juan Manuel Gómez', 1, 0xe6b893, 0x3b2414, 0.99, 0.83, 'Club de judo'],
+  ['Johnatan Jiménez', 1, 0xdcaa84, 0x2a1a10, 0.98, 0.83, 'Club de judo'],
+  ['Kevin Alfonso', 1, 0xdcaa84, 0x0e0b09, 0.95, 0.91, 'Club de judo'],
+  ['Sebastián López', 1, 0xd9a47c, 0x0e0b09, 0.96, 0.9, 'Club de judo'],
+  ['Sara Zapata', 1, 0xb98258, 0x2a1a10, 0.94, 1.25, 'Club de judo'],
+  ['José Zuluaga', 1, 0xb98258, 0x15100c, 1.0, 0.9, 'Club de judo'],
+  ['Mateo', 1, 0xb47a52, 0x15100c, 1.0, 0.85, 'Club de judo'],
+  ['Sebastián Muñetón', 1, 0xa86e48, 0x3b2414, 1.0, 0.93, 'Club de judo'],
+  ['Santiago Ochoa', 1, 0xdcaa84, 0x3b2414, 0.96, 0.93, 'Club de judo'],
+  ['Johan Rojas', 2, 0xb47a52, 0x0b0b0b, 1.0, 0.96, 'Colombia'],
+  ['Darwin Josué Hernández', 2, 0x5a3826, 0x15100c, 1.05, 0.92, 'Colombia'],
+  ['Jhordan Vanegas', 2, 0xdcaa84, 0x241811, 1.06, 0.91, 'Colombia'],
+  ['Juan Hernández', 2, 0xc99266, 0x0b0b0b, 1.02, 0.98, 'Colombia'],
+  ['Andrés Sandoval', 2, 0xcf9a70, 0x0e0b09, 1.0, 0.88, 'Colombia'],
+  ['Daniel Paz Albarracín', 2, 0xc99266, 0x0b0b0b, 1.06, 0.88, 'Colombia'],
+  ['Francisco Balanta', 2, 0x8a5a3c, 0x2a1a10, 1.04, 0.85, 'Colombia'],
+  ['Christopherd Galvis', 2, 0xe6b893, 0x3b2414, 1.07, 0.9, 'Colombia'],
+  ['Duvan Nieto', 3, 0xe2b48c, 0x2a1a10, 1.1, 0.93, 'Colombia'],
+  ['Santiago Vásquez', 3, 0xe6b893, 0x0b0b0b, 1.09, 0.94, 'Colombia'],
+  ['Gustavo Andrés León Mariño', 3, 0xb98258, 0x4a2c16, 1.04, 0.84, 'Colombia'],
+  ['Anyinzan Palacio Giraldo', 3, 0x6e4630, 0x4a2c16, 1.09, 0.83, 'Colombia'],
+  ['Roberto Carlos Rahamut Suteu', 3, 0xcf9a70, 0x1a120c, 1.09, 1.02, 'Colombia'],
+  ['Yulder Estiver Gil Posada', 3, 0xc99266, 0x1a120c, 1.09, 1.0, 'Colombia'],
+  ['Juan Carlos Betancour Acevedo', 3, 0xe6b893, 0x15100c, 1.11, 0.89, 'Colombia'],
+  ['Juan Diego Hurtado Cañas', 3, 0xb98258, 0x2a1a10, 1.07, 0.86, 'Colombia'],
+  ['Yeison Santiago Quejada Moreno', 3, 0x6e4630, 0x3b2414, 1.1, 0.9, 'Colombia'],
+  ['Jerónimo Betancur Molina', 4, 0xc99266, 0x2a1a10, 1.08, 0.9, 'Colombia'],
+  ['Miguel López Tejada', 4, 0xd6a07a, 0x3b2414, 1.14, 0.99, 'Colombia'],
+  ['Jacobo López', 4, 0xd6a07a, 0x241811, 1.16, 0.96, 'Colombia'],
+  ['Andrés Santiago Cabrera Batista', 4, 0xa86e48, 0x0e0b09, 1.08, 0.86, 'Colombia'],
+  ['Jhojann Steven Giraldo Córdoba', 4, 0xb47a52, 0x0e0b09, 1.07, 0.99, 'Colombia'],
+  ['Jhoan Stick Portilla Garzón', 4, 0xe0b08a, 0x1a120c, 1.1, 0.85, 'Colombia'],
+  ['Juan Sebastián Santos Rodríguez', 4, 0xdcaa84, 0x0b0b0b, 1.12, 0.88, 'Colombia'],
+  ['Juan Sebastián Ruiz Guerrero', 4, 0xe0b08a, 0x15100c, 1.11, 0.99, 'Colombia'],
+  ['Moche Yoel Olave Orozco', 5, 0x5a3826, 0x241811, 1.15, 0.9, 'Colombia'],
+  ['Sergio Saldaña Serrano', 5, 0xc99266, 0x241811, 1.12, 0.83, 'Colombia'],
+  ['Geovanny Daniel Ruano Imbachi', 5, 0xb47a52, 0x4a2c16, 1.12, 0.89, 'Colombia'],
+  ['Keiner Sánchez Garnica', 5, 0xc08a62, 0x2a1a10, 1.11, 0.85, 'Colombia'],
+  ['Jhon Caicedo Sinisterra', 5, 0x8a5a3c, 0x0b0b0b, 1.17, 0.83, 'Colombia'],
+  ['Jerónimo Pino Balbín', 5, 0xb47a52, 0x241811, 1.12, 0.87, 'Colombia'],
+  ['John Keiner Pérez Ruiz', 5, 0xe6b893, 0x0b0b0b, 1.15, 0.84, 'Colombia'],
+  ['Ferney Ruiz Mesa', 5, 0xc99266, 0x4a2c16, 1.15, 0.88, 'Colombia'],
+  ['Simón Castaño', 5, 0xc68e64, 0x14100c, 1.1, 0.82, 'Club de judo'],
+  ['Hifumi Abe', 5, 0xe4b98f, 0x0b0b0b, 1.0, 0.9, 'Japón'],
+  ['Teddy Riner', 5, 0x5a3826, 0x0b0b0b, 1.2, 0.78, 'Francia'],
+  ['Shohei Ono', 5, 0xe0b48a, 0x0b0b0b, 1.05, 0.86, 'Japón']
+].map(([name, lv, skin, hair, build, voice, country]) => ({ name, country, lv, look: { gi: BLUE, belt: BELT, skin, hair, build }, voice }));
 G.rivalFor = lv => { const c = G.ROSTER.filter(r => r.lv === lv); return c[Math.floor(Math.random() * c.length)]; };
 G.PLAYER_LOOK = { gi: WHITE, belt: BELT, skin: 0xb9805a, hair: 0x14100c, build: 1.02 };
 G.P2_LOOK = { gi: BLUE, belt: BELT, skin: 0xe0ac85, hair: 0x3b2414, build: 1.02 };
@@ -30,11 +63,11 @@ G.P2_LOOK = { gi: BLUE, belt: BELT, skin: 0xe0ac85, hair: 0x3b2414, build: 1.02 
 /* ---------- Guardado ---------- */
 UI.save = { ladder: 0, beaten: [], opts: { music: 55, sfx: 85, period: 180, cam: 'auto', q: G.touch ? 'low' : 'high' } };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s) {
-  UI.save.ladder = s.lad13 | 0; Object.assign(UI.save.opts, s.opts || {});
+  UI.save.ladder = s.lad | 0; Object.assign(UI.save.opts, s.opts || {});
   // rivales vencidos (antes solo se guardaba cuántos en orden)
-  UI.save.beaten = Array.isArray(s.bt13) ? s.bt13.filter(i => i >= 0 && i < 13) : Array.from({ length: Math.min(13, UI.save.ladder) }, (_, i) => i);
+  UI.save.beaten = Array.isArray(s.bt) ? s.bt.filter(i => i >= 0 && i < G.ROSTER.length) : [];
 } } catch (e) { /* sin almacenamiento */ }
-UI.persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ lad13: UI.save.ladder, bt13: UI.save.beaten, opts: UI.save.opts })); } catch (e) { /* ignorado */ } };
+UI.persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ lad: UI.save.ladder, bt: UI.save.beaten, opts: UI.save.opts })); } catch (e) { /* ignorado */ } };
 
 /* ---------- Pantallas ---------- */
 const SCREENS = ['menu', 'ladder', 'quick', 'tutor', 'controls', 'options', 'pause', 'result'];
@@ -150,7 +183,8 @@ function renderLadder() {
     const tag = done ? '✓ Ganado' : i === firstOpen() ? 'Siguiente' : '';
     return `<button class="rung ${cls}" data-rung="${i}" aria-pressed="${i === sel}"><div class="lv">${done ? '✓' : i + 1}</div><div><b>${esc(r.name)}</b><span>Nivel ${r.lv} · ${G.AI_LEVELS[r.lv].name}</span></div><i>${tag}</i></button>`;
   }).join('');
-  $('ladderProg').textContent = nb >= G.ROSTER.length ? '¡Venciste a los 13! Eres el campeón del dojo.' : `Vencidos: ${nb} de ${G.ROSTER.length}. Toca un rival para elegirlo.`;
+  $('ladderProg').textContent = nb >= G.ROSTER.length ? `¡Venciste a los ${G.ROSTER.length}! Eres el campeón.` : `Vencidos: ${nb} de ${G.ROSTER.length}. Toca un rival para elegirlo.`;
+  const selEl = $('ladderList').querySelector('.rung.sel'); if (selEl) requestAnimationFrame(() => selEl.scrollIntoView({ block: 'nearest' }));
   $('ladderGo').textContent = 'Luchar contra ' + G.ROSTER[sel].name.split(' ')[0] + (isBeaten(sel) ? ' (revancha)' : '');
 }
 function startLadder() {
@@ -419,7 +453,7 @@ UI.result = function (m, cfg) {
     if (!UI.save.beaten.includes(cfg.rung)) UI.save.beaten.push(cfg.rung);
     UI.save.ladder = Math.max(UI.save.ladder, cfg.rung + 1);
     UI.persist();
-    if (before < G.ROSTER.length && UI.save.beaten.length === G.ROSTER.length) { title = '¡Campeón del dojo!'; champion = true; }
+    if (before < G.ROSTER.length && UI.save.beaten.length === G.ROSTER.length) { title = '¡Campeón del torneo!'; champion = true; }
     UI.selRung = firstOpen();
   }
   $('resTitle').textContent = title;
